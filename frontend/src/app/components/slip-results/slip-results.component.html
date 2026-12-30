@@ -27,37 +27,47 @@
     <span>Implied</span>
     <span>Edge</span>
   </div>
-  <div class="leg-row" *ngFor="let leg of result.selections">
-    <span class="fixture">{{ leg.homeTeam }} vs {{ leg.awayTeam }}</span>
-    <span>{{ marketLabel(leg.market) }}</span>
-    <span class="mono">{{ leg.odds ? leg.odds.toFixed(2) : '—' }}</span>
-    <span class="mono">{{ leg.modelProbabilityPct.toFixed(0) }}%</span>
-    <span class="mono">{{ leg.impliedProbabilityPct.toFixed(0) }}%</span>
-    <span class="mono" [ngClass]="edgeClass(leg.edgePct)">
-      {{ leg.edgePct > 0 ? '+' : '' }}{{ leg.edgePct.toFixed(1) }}%
-    </span>
-    <span class="note">{{ leg.note }}</span>
-  </div>
+  @for (leg of result.selections; track leg) {
+    <div class="leg-row">
+      <span class="fixture">{{ leg.homeTeam }} vs {{ leg.awayTeam }}</span>
+      <span>{{ marketLabel(leg.market) }}</span>
+      <span class="mono">{{ leg.odds ? leg.odds.toFixed(2) : '—' }}</span>
+      <span class="mono">{{ leg.modelProbabilityPct.toFixed(0) }}%</span>
+      <span class="mono">{{ leg.impliedProbabilityPct.toFixed(0) }}%</span>
+      <span class="mono" [ngClass]="edgeClass(leg.edgePct)">
+        {{ leg.edgePct > 0 ? '+' : '' }}{{ leg.edgePct.toFixed(1) }}%
+      </span>
+      <span class="note">{{ leg.note }}</span>
+    </div>
+  }
 </section>
 
-<section class="suggestions" *ngIf="result.refinedSuggestions?.length">
-  <h2>Refined suggestions</h2>
-  <ul>
-    <li *ngFor="let s of result.refinedSuggestions">{{ s }}</li>
-  </ul>
-</section>
+@if (result.refinedSuggestions?.length) {
+  <section class="suggestions">
+    <h2>Refined suggestions</h2>
+    <ul>
+      @for (s of result.refinedSuggestions; track s) {
+        <li>{{ s }}</li>
+      }
+    </ul>
+  </section>
+}
 
-<section class="weakest" *ngIf="result.weakestLegs?.length">
-  <h2>Weakest legs</h2>
-  <div class="leg-row leg-head">
-    <span>Fixture</span>
-    <span>Market</span>
-    <span>Model</span>
-  </div>
-  <div class="leg-row" *ngFor="let leg of result.weakestLegs">
-    <span class="fixture">{{ leg.homeTeam }} vs {{ leg.awayTeam }}</span>
-    <span>{{ marketLabel(leg.market) }}</span>
-    <span class="mono">{{ leg.modelProbabilityPct.toFixed(0) }}%</span>
-  </div>
-  <p class="hint">Removing the weakest leg typically lifts the slip's combined win chance.</p>
-</section>
+@if (result.weakestLegs?.length) {
+  <section class="weakest">
+    <h2>Weakest legs</h2>
+    <div class="leg-row leg-head">
+      <span>Fixture</span>
+      <span>Market</span>
+      <span>Model</span>
+    </div>
+    @for (leg of result.weakestLegs; track leg) {
+      <div class="leg-row">
+        <span class="fixture">{{ leg.homeTeam }} vs {{ leg.awayTeam }}</span>
+        <span>{{ marketLabel(leg.market) }}</span>
+        <span class="mono">{{ leg.modelProbabilityPct.toFixed(0) }}%</span>
+      </div>
+    }
+    <p class="hint">Removing the weakest leg typically lifts the slip's combined win chance.</p>
+  </section>
+}

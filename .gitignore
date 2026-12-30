@@ -1,0 +1,26 @@
+# Build output and dependencies
+node_modules/
+dist/
+.angular/
+target/
+out-tsc/
+
+# Logs and scratch files
+*.log
+output.txt
+temp.txt
+
+# IDE and OS
+.idea/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Local configuration and secrets (API keys belong in environment variables)
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Tooling artefacts
+.github/modernize/

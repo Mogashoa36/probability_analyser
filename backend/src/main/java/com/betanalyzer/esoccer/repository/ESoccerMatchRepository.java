@@ -34,5 +34,7 @@ public interface ESoccerMatchRepository extends JpaRepository<ESoccerMatch, Long
     Optional<ESoccerMatch> findByExternalId(String externalId);
     boolean existsByExternalId(String externalId);
     long countByStatus(ESoccerMatch.MatchStatus status);
-    long countByPlayerId(Long playerId);
+    /** Matches in which the player took part on either side. */
+    @Query("SELECT COUNT(m) FROM ESoccerMatch m WHERE m.playerA.id = :playerId OR m.playerB.id = :playerId")
+    long countByPlayerId(@Param("playerId") Long playerId);
 }

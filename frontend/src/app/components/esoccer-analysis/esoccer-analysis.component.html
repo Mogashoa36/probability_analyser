@@ -1,7 +1,7 @@
 <section class="panel">
   <h1>eSoccer Analysis</h1>
   <p class="lede">Analyze upcoming eSoccer fixtures using historical player performance, head-to-head records, and goal trends.</p>
-  
+
   <div class="panel">
     <h2>Match Overview</h2>
     <div class="stat-grid">
@@ -23,11 +23,13 @@
       </div>
     </div>
   </div>
-  
-  <div class="panel" *ngIf="prediction">
-    <h2>Prediction</h2>
-    <p>Model probability: Prediction probability Player A win, draw, Player B win</p>
-    <p>Confidence: {{ prediction.confidence.level }} ({{ prediction.confidence.score }})</p>
-    <p>Explanation: {{ prediction.explanation }}</p>
-  </div>
+
+  @if (prediction) {
+    <div class="panel">
+      <h2>Prediction</h2>
+      <p>Model probability: Prediction probability Player A win, draw, Player B win</p>
+      <p>Confidence: {{ prediction.confidence.level }} ({{ prediction.confidence.score }})</p>
+      <p>Explanation: {{ prediction.explanation }}</p>
+    </div>
+  }
 </section>

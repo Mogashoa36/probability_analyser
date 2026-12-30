@@ -3,11 +3,10 @@ import { Component, Input } from '@angular/core';
 import { SlipAnalysisResponse } from '../../models/slip.model';
 
 @Component({
-  selector: 'app-slip-results',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './slip-results.component.html',
-  styleUrl: './slip-results.component.css',
+    selector: 'app-slip-results',
+    imports: [CommonModule],
+    templateUrl: './slip-results.component.html',
+    styleUrl: './slip-results.component.css'
 })
 export class SlipResultsComponent {
   @Input({ required: true }) result!: SlipAnalysisResponse;

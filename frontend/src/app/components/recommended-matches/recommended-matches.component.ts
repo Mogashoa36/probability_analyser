@@ -10,11 +10,10 @@ type WindowFilter = 'ALL' | 'TODAY' | 'NEXT_3' | 'NEXT_7';
 type SortKey = 'DATE_DESC' | 'DATE_ASC' | 'CONFIDENCE' | 'PROBABILITY';
 
 @Component({
-  selector: 'app-recommended-matches',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './recommended-matches.component.html',
-  styleUrl: './recommended-matches.component.css',
+    selector: 'app-recommended-matches',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './recommended-matches.component.html',
+    styleUrl: './recommended-matches.component.css'
 })
 export class RecommendedMatchesComponent implements OnInit {
   mode: 'stored' | 'paste' = 'stored';

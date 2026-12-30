@@ -19,19 +19,12 @@ import java.util.List;
 /**
  * Reads fixtures and results from SofaScore.
  *
- * <p>Two access routes are supported, selected purely by configuration:
- * <ul>
- *   <li><b>Official API</b> - {@code https://api.sofascore.com/api/v1} with an
- *       API key. The supported route, and the one to use in production.</li>
- *   <li><b>Public web endpoint</b> - {@code https://www.sofascore.com/api/v1},
- *       no key. It sits behind bot protection and answers HTTP 403 to
- *       datacentre IPs and CI runners. Usable from a home connection, but it
- *       is an undocumented interface - don't build on it.</li>
- * </ul>
- *
- * <p>Both return the same JSON shape, so the mapping below works either way. A
- * 403 becomes an explicit "blocked" message rather than a stack trace, because
- * it is the most likely failure and it is not a bug.
+ * <p>Requires either an API key (the official host is then used) or an explicit
+ * {@code app.sync.sofascore.base-url} for a licensed feed, mirror or test stub.
+ * Without one the provider reports itself as not configured and makes no calls;
+ * the application never uses SofaScore's undocumented website endpoints and
+ * does not imitate a browser. A 403 becomes an explicit message rather than a
+ * stack trace.
  */
 @Slf4j
 @Component
@@ -55,6 +48,9 @@ public class SofaScoreClient implements ExternalDataProvider {
     public String describeEndpoint() {
         String configuredKey = properties.getSofascore().getApiKey();
         String key = (configuredKey == null || configuredKey.isBlank()) ? "no API key" : "API key set";
+        if (!isConfigured()) {
+            return "not configured (" + key + ")";
+        }
         return properties.getSofascore().getBaseUrl() + "  (" + key + ")";
     }
 
@@ -101,6 +97,10 @@ public class SofaScoreClient implements ExternalDataProvider {
      * literal for a type variable (T.class) is not legal Java.
      */
     private <T> T get(String path, String what, ParameterizedTypeReference<T> type) {
+        if (!isConfigured()) {
+            throw new ExternalDataException("SofaScore is not configured. Set an API key "
+                    + "(app.sync.sofascore.api-key) or app.sync.sofascore.base-url.");
+        }
         try {
             return restClient.get().uri(path).retrieve().body(type);
         } catch (RestClientException e) {
@@ -113,8 +113,8 @@ public class SofaScoreClient implements ExternalDataProvider {
         int status = statusOf(e);
         return switch (status) {
             case 401 -> "SofaScore rejected the API key. Set app.sync.sofascore.api-key in application.properties.";
-            case 403 -> "SofaScore blocked the request (HTTP 403). The public endpoint rejects non-browser "
-                    + "callers; add an official API key, or run this from a home connection.";
+            case 403 -> "SofaScore refused the request (HTTP 403). Check that the API key is valid "
+                    + "and that your plan covers this endpoint.";
             case 404 -> "SofaScore has no " + what + " (HTTP 404). Check the competition/season id.";
             case 429 -> "SofaScore is rate-limiting this client (HTTP 429). Wait a minute and retry.";
             default -> {

@@ -6,11 +6,10 @@ import { SyncService } from '../../services/sync.service';
 import { SyncResult, SyncStatus } from '../../models/sync.model';
 
 @Component({
-  selector: 'app-data-sync',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './data-sync.component.html',
-  styleUrl: './data-sync.component.css',
+    selector: 'app-data-sync',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './data-sync.component.html',
+    styleUrl: './data-sync.component.css'
 })
 export class DataSyncComponent implements OnInit {
   status: SyncStatus | null = null;

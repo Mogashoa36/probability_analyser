@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SlipService } from '../../services/slip.service';
@@ -12,11 +12,10 @@ Manchester City vs Arsenal - Over 2.5 @ 1.65
 Real Madrid vs Barcelona - Draw @ 3.40`;
 
 @Component({
-  selector: 'app-slip-input',
-  standalone: true,
-  imports: [CommonModule, FormsModule, SlipResultsComponent],
-  templateUrl: './slip-input.component.html',
-  styleUrl: './slip-input.component.css',
+    selector: 'app-slip-input',
+    imports: [FormsModule, SlipResultsComponent],
+    templateUrl: './slip-input.component.html',
+    styleUrl: './slip-input.component.css'
 })
 export class SlipInputComponent {
   rawText = '';

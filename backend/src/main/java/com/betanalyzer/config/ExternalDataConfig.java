@@ -26,9 +26,6 @@ public class ExternalDataConfig {
     /** Supported, key-authenticated host. */
     public static final String OFFICIAL_API = "https://api.sofascore.com/api/v1";
 
-    /** Keyless host. Undocumented, and behind bot protection. */
-    public static final String PUBLIC_API = "https://www.sofascore.com/api/v1";
-
     private final SyncProperties properties;
 
     /**
@@ -41,14 +38,15 @@ public class ExternalDataConfig {
         SyncProperties.SofaScore cfg = properties.getSofascore();
         boolean hasKey = cfg.getApiKey() != null && !cfg.getApiKey().isBlank();
 
-        if (cfg.getBaseUrl() == null || cfg.getBaseUrl().isBlank()) {
-            cfg.setBaseUrl(hasKey ? OFFICIAL_API : PUBLIC_API);
-            log.info("External data: no base URL configured, using {} (API key {})",
-                    cfg.getBaseUrl(), hasKey ? "present" : "absent");
-        } else if (hasKey && PUBLIC_API.equals(cfg.getBaseUrl())) {
-            log.warn("External data: an API key is set but the base URL is the public endpoint; "
-                    + "the key will be ignored. Unset app.sync.sofascore.base-url to switch to {}.",
-                    OFFICIAL_API);
+        boolean hasBaseUrl = cfg.getBaseUrl() != null && !cfg.getBaseUrl().isBlank();
+        if (!hasBaseUrl && hasKey) {
+            cfg.setBaseUrl(OFFICIAL_API);
+            log.info("External data: using the official API at {}", cfg.getBaseUrl());
+        } else if (!hasBaseUrl) {
+            // No key and no explicit URL: stay unconfigured. The app does not call
+            // SofaScore's undocumented website endpoints or pose as a browser.
+            log.warn("External data: no API key configured, so fixture sync is disabled. "
+                    + "Set SOFASCORE_API_KEY (or app.sync.sofascore.base-url for a licensed feed or stub).");
         }
 
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -56,7 +54,7 @@ public class ExternalDataConfig {
         factory.setReadTimeout(Duration.ofMillis(cfg.getReadTimeoutMs()));
 
         return RestClient.builder()
-                .baseUrl(cfg.getBaseUrl())
+                .baseUrl(cfg.getBaseUrl() == null ? "" : cfg.getBaseUrl())
                 .requestFactory(factory)
                 .defaultHeader(HttpHeaders.USER_AGENT, cfg.getUserAgent())
                 .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)

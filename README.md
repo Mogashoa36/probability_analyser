@@ -94,20 +94,28 @@ writes to the database and moves team ratings.
 
 ### Which access route?
 
-Leave `app.sync.sofascore.base-url` blank and the app picks for you:
+Sync needs an API key. Set it as an environment variable (never commit it):
 
-- **With an API key** → `https://api.sofascore.com/api/v1`. This is the
-  supported route. Get a key and set:
-  ```properties
-  app.sync.sofascore.api-key=your-key-here
-  ```
-- **Without a key** → `https://www.sofascore.com/api/v1`. Keyless and
-  undocumented, and it sits behind bot protection: it returns **HTTP 403** to
-  anything that is not a browser, which includes most servers and CI runners.
-  It can work from a home connection, but don't build on it.
+```
+SOFASCORE_API_KEY=your-key-here
+```
 
-A 403 is reported in the UI as a plain sentence rather than a stack trace, so
-"blocked" is never mistaken for a bug.
+With a key and a blank `app.sync.sofascore.base-url`, the official host
+`https://api.sofascore.com/api/v1` is used. Without a key, sync stays disabled:
+the app does not call SofaScore's undocumented website endpoints and does not
+pose as a browser. Set `app.sync.sofascore.base-url` only for a licensed feed,
+a mirror or a local test stub. Check the provider's terms before using its data.
+
+### Admin access
+
+Reading data and analysing a slip are public. Fixture sync, team and result
+edits, eSoccer imports, the H2 console and the Actuator endpoints need the
+administrator login (HTTP Basic). Set `APP_ADMIN_USERNAME` and
+`APP_ADMIN_PASSWORD`; with no password set, those endpoints are closed. Enable
+the H2 console with `H2_CONSOLE_ENABLED=true`.
+
+A 403 from the provider is reported in the UI as a plain sentence rather than a
+stack trace.
 
 ### Correctness details worth knowing
 

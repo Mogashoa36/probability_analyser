@@ -28,7 +28,11 @@
     <button class="btn btn-ghost" (click)="clear()" [disabled]="loading">Clear</button>
   </div>
 
-  <p class="error" *ngIf="error">{{ error }}</p>
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
 </section>
 
-<app-slip-results *ngIf="result" [result]="result" />
+@if (result) {
+  <app-slip-results [result]="result" />
+}

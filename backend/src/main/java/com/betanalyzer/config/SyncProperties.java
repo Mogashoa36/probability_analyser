@@ -56,9 +56,8 @@ public class SyncProperties {
         /** Official API key. Blank means the public endpoint is used. */
         private String apiKey = "";
 
-        private String userAgent =
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-                        + "Chrome/124.0.0.0 Safari/537.36";
+        /** Identifies this application honestly; it does not imitate a browser. */
+        private String userAgent = "formline-betting-analyzer/1.0";
 
         /** Competition name to use when the provider omits one. */
         private String defaultLeague = "Football";
